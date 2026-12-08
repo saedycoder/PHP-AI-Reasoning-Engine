@@ -9,6 +9,8 @@
   <a href="https://github.com/saedycoder/PHP-AI-Reasoning-Engine" target="_blank"><img alt="GitHub Star" src="https://img.shields.io/github/stars/saedycoder/PHP-AI-Reasoning-Engine?style=social"></a>
 </p>
 
+> **作者手记（GitHub 初版自述，原文保留）**：使用 PHP 无第三方插件的 无Python的 无llama.cpp的 纯代码的 基于PHP8.4的 驱动GGUF的引擎(演示Qwen2.5-0.5B模型)。我们从2024年就开始研究这种程序，但奈何技术有限，2026年AI大强兼的时代，我们终于和DeepSeek一道站在了历史的节点上——近1000个小时的死磕，近200亿token的投喂，几十个日夜的煎熬，我们，真的做到了。至于推理速度——快慢交给未来，但PHP能推大模型这件事，已经是这个时代最离谱的浪漫之一了！
+
 **用纯 PHP，把 Qwen2.5-0.5B 塞进一台十几块钱的虚拟主机。没有 Python，没有 ONNX，没有 llama.cpp，一个扩展都不装。**
 
 > 慢是真的慢，约 65 秒一个 token。能跑也是真的能跑——你看下面这张图，它不是 P 的。
