@@ -6,6 +6,7 @@
   <a href="https://huggingface.co/Qwen" target="_blank"><img alt="Model-Qwen2.5" src="https://img.shields.io/badge/Model-Qwen2.5-orange.svg"></a>
   <a href="https://github.com/ggerganov/ggml" target="_blank"><img alt="Format-GGUF" src="https://img.shields.io/badge/Format-GGUF-red.svg"></a>
   <a href="https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine" target="_blank"><img alt="Gitee Star" src="https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine/badge/star.svg?theme=dark"></a>
+  <a href="https://github.com/saedycoder/PHP-AI-Reasoning-Engine" target="_blank"><img alt="GitHub Star" src="https://img.shields.io/github/stars/saedycoder/PHP-AI-Reasoning-Engine?style=social"></a>
 </p>
 
 **用纯 PHP，把 Qwen2.5-0.5B 塞进一台十几块钱的虚拟主机。没有 Python，没有 ONNX，没有 llama.cpp，一个扩展都不装。**
@@ -63,7 +64,11 @@
 ## 快速开始
 
 ```bash
-git clone https://gitee.com/你的用户名/PHP-AI-Reasoning-Engine.git
+# GitHub
+git clone https://github.com/saedycoder/PHP-AI-Reasoning-Engine.git
+# 或者 Gitee
+git clone https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine.git
+
 cd PHP-AI-Reasoning-Engine
 ```
 
