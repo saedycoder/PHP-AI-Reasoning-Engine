@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAI · Qwen 纯 PHP 推理</title>
+<style>
+:root{
+  --bg:#f5f6fb;
+  --surface:#ffffff;
+  --soft:#f7f8fc;
+  --line:#e8eaf2;
+  --text:#232740;
+  --muted:#8b91a8;
+  --brand:#6d5bd0;
+  --brand2:#8b7cf6;
+  --brand-soft:#efecff;
+  --shadow:0 10px 32px rgba(43,38,92,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(760px 440px at 8% -8%,#ece9ff 0%,transparent 62%),
+    radial-gradient(680px 420px at 100% 0%,#e4f0ff 0%,transparent 58%),
+    var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.inner{width:100%;max-width:900px;margin:0 auto;padding:0 18px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  flex:none;
+}
+.topbar .inner{height:66px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--brand2),var(--brand));
+  color:#fff;font-weight:700;font-size:19px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(109,91,208,.28);
+}
+.brand .name{font-size:17px;font-weight:700;letter-spacing:.2px}
+.brand .name em{font-style:normal;font-weight:500;color:var(--brand);font-size:13px;margin-left:6px}
+.brand .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.env-btn{
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  border-radius:9px;padding:8px 13px;font-size:12px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:6px;
+}
+.env-btn:hover{border-color:var(--brand2);color:var(--brand);background:var(--brand-soft)}
+.env-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--brand2)}
+
+/* ---------- env panel ---------- */
+#envBox{
+  display:none;flex:none;
+}
+#envBox .card{
+  margin-top:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;
+  font:12px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:#4b506b;white-space:pre-wrap;max-height:220px;overflow:auto;
+}
+
+/* ---------- chat area ---------- */
+.chat{flex:1;overflow-y:auto;min-height:0}
+.chat .inner{padding-top:26px;padding-bottom:26px}
+.welcome{text-align:center;margin:22px auto 34px;max-width:520px}
+.welcome .badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--brand-soft);color:var(--brand);
+  border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;margin-bottom:14px;
+}
+.welcome .badge i{width:6px;height:6px;border-radius:50%;background:var(--brand);display:block}
+.welcome h1{font-size:26px;font-weight:700;letter-spacing:-.4px;margin-bottom:10px}
+.welcome h1 span{color:var(--brand)}
+.welcome p{font-size:13px;line-height:1.8;color:var(--muted)}
+.welcome .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{
+  border:1px solid var(--line);background:#fff;color:#5c6178;
+  border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer;transition:.2s;
+}
+.chip:hover{border-color:var(--brand2);color:var(--brand);background:var(--brand-soft);transform:translateY(-1px)}
+
+.msg{display:flex;gap:10px;margin-bottom:18px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.avatar{
+  width:32px;height:32px;border-radius:10px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;
+}
+.msg.bot .avatar{background:var(--brand-soft);color:var(--brand);border:1px solid #ded8ff}
+.msg.user .avatar{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff}
+.msg .content{display:flex;flex-direction:column;min-width:0;max-width:76%}
+.msg.user .content{align-items:flex-end}
+.bubble{
+  padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.72;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  width:fit-content;max-width:100%;box-shadow:var(--shadow);
+}
+.msg.bot .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.user .bubble{
+  background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;
+  border-bottom-right-radius:5px;box-shadow:0 8px 20px rgba(109,91,208,.2);
+}
+.meta{font-size:11px;color:var(--muted);margin-top:6px;padding:0 3px}
+.msg.user .meta{text-align:right}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--brand2);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.progress{height:4px;background:#eeeff6;border-radius:999px;margin-top:8px;overflow:hidden;width:180px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .4s}
+
+/* ---------- composer ---------- */
+.composer{
+  flex:none;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:14px 0 12px;
+}
+.composer form{display:flex;gap:10px;align-items:center}
+.field{
+  flex:1;display:flex;align-items:center;background:var(--soft);
+  border:1px solid var(--line);border-radius:13px;padding:0 6px 0 15px;
+  transition:.2s;
+}
+.field:focus-within{border-color:var(--brand2);background:#fff;box-shadow:0 0 0 3px rgba(139,124,246,.12)}
+.field input{
+  flex:1;border:0;outline:0;background:transparent;
+  font-size:14px;color:var(--text);padding:12px 0;font-family:inherit;
+}
+.field input::placeholder{color:#a9aec0}
+.send{
+  border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;
+  color:#fff;background:linear-gradient(135deg,var(--brand2),var(--brand));
+  cursor:pointer;display:flex;align-items:center;gap:7px;transition:.2s;
+  box-shadow:0 6px 14px rgba(109,91,208,.22);
+}
+.send:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(109,91,208,.3)}
+.send:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.hint{text-align:center;font-size:11px;color:var(--muted);margin-top:9px}
+@media(max-width:600px){
+  .topbar .inner{height:58px}
+  .brand .sub{display:none}
+  .msg .content{max-width:82%}
+  .send{padding:10px 13px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <div class="name">PAI <em>Qwen 0.5B</em></div>
+        <div class="sub">纯 PHP 推理 · 本地大模型</div>
+      </div>
+    </div>
+    <button class="env-btn" id="envBtn"><span class="dot"></span>环境自检</button>
+  </div>
+</header>
+
+<div id="envBox"><div class="inner"><div class="card" id="envCard"></div></div></div>
+
+<main class="chat" id="messages">
+  <div class="inner">
+    <div class="welcome" id="welcome">
+      <div class="badge"><i></i> PURE PHP · GGUF</div>
+      <h1>你好，我是 <span>PAI</span></h1>
+      <p>一个用纯 PHP 加载 Qwen2.5-0.5B 的聊天实验。<br>推理较慢，约一分钟一个 token，一个问题通常需要几分钟，请耐心等待。</p>
+      <div class="chips">
+        <div class="chip">你好</div>
+        <div class="chip">你是谁</div>
+        <div class="chip">Hello</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="composer">
+  <div class="inner">
+    <form id="f">
+      <div class="field">
+        <input type="text" id="q" placeholder="输入问题，回车发送…" autocomplete="off">
+      </div>
+      <button class="send" type="submit" id="send">
+        发送
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <div class="hint">异步任务：提交后后台逐 token 计算，页面自动刷新进度</div>
+  </div>
+</footer>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var busy=false;
+
+function addMsg(role,html,meta){
+  $('#welcome').style.display='none';
+  var wrap=document.createElement('div');wrap.className='msg '+role;
+  var av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'我':'P';
+  var c=document.createElement('div');c.className='content';
+  var b=document.createElement('div');b.className='bubble';
+  if(html instanceof Node){b.appendChild(html)}else{b.textContent=html}
+  c.appendChild(b);
+  var m=null;
+  if(meta){m=document.createElement('div');m.className='meta';m.textContent=meta;c.appendChild(m)}
+  wrap.appendChild(av);wrap.appendChild(c);
+  $('#messages .inner').appendChild(wrap);
+  $('#messages').scrollTop=$('#messages').scrollHeight;
+  return {bubble:b,meta:m};
+}
+
+function typingNode(){
+  var s=document.createElement('span');s.className='typing';
+  for(var i=0;i<3;i++)s.appendChild(document.createElement('i'));
+  return s;
+}
+
+$('#envBtn').onclick=function(){
+  var box=$('#envBox'),card=$('#envCard');
+  if(box.style.display==='block'){box.style.display='none';return;}
+  box.style.display='block';card.textContent='检测中…';
+  fetch('api.php?action=env').then(function(r){return r.json()}).then(function(d){
+    card.textContent=JSON.stringify(d,null,2);
+  }).catch(function(e){card.textContent='检测失败: '+e});
+};
+
+function poll(id,ui,t0){
+  fetch('api.php?action=status&id='+encodeURIComponent(id))
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d.status==='running'||d.status==='queued'){
+        var phase;
+        if(d.phase==='prompt'){
+          phase='计算提示词 '+d.promptProgress+'/'+d.promptTotal+' · '+(d.elapsed||0)+'s';
+        }else{
+          phase='生成中 '+d.tokens+' tokens · '+(d.elapsed||0)+'s';
+        }
+        ui.bubble.textContent=d.text||'思考中…';
+        if(ui.meta)ui.meta.textContent=phase;
+        setTimeout(function(){poll(id,ui,t0)},3000);
+        return;
+      }
+      busy=false;$('#send').disabled=false;$('#q').disabled=false;
+      if(d.status==='error'){
+        ui.bubble.textContent='出错了：'+d.error;
+      }else{
+        ui.bubble.textContent=d.text||'（无输出）';
+        if(ui.meta)ui.meta.textContent=d.tokens+' tokens · '+d.elapsed+'s · 峰值 '+d.peakMemoryMB+'MB';
+      }
+    })
+    .catch(function(e){
+      ui.bubble.textContent='轮询失败：'+e+'（请重新提问）';
+      busy=false;$('#send').disabled=false;$('#q').disabled=false;
+    });
+}
+
+$('#f').onsubmit=function(e){
+  e.preventDefault();
+  if(busy)return;
+  var q=$('#q').value.trim();if(!q)return;
+  $('#q').value='';busy=true;$('#send').disabled=true;$('#q').disabled=true;
+  addMsg('user',q);
+  var ui=addMsg('bot',typingNode(),'提交中…');
+  fetch('api.php?action=chat',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prompt:q,maxTokens:4})
+  }).then(function(r){return r.json()}).then(function(d){
+    if(d.error){
+      ui.bubble.textContent='错误：'+d.error;
+      busy=false;$('#send').disabled=false;$('#q').disabled=false;
+      return;
+    }
+    poll(d.id,ui,Date.now());
+  }).catch(function(e){
+    ui.bubble.textContent='提交失败：'+e;
+    busy=false;$('#send').disabled=false;$('#q').disabled=false;
+  });
+};
+
+document.querySelectorAll('.chip').forEach(function(c){
+  c.onclick=function(){$('#q').value=c.textContent;$('#q').focus()};
+});
+</script>
+</body>
+</html>

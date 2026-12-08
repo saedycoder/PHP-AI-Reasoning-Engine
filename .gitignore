@@ -1,0 +1,12 @@
+# 大文件：完整模型靠分卷分发，clone 后合并
+models/qwen2.5-0.5b-q2_k.gguf
+models/qwen2.5-0.5b-fp16.gguf
+*.zip
+
+# 运行时
+web/runtime/task_*.json
+web/runtime/task_*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+web/models/qwen2.5-0.5b-q2_k.gguf
