@@ -181,7 +181,7 @@ Chat:    <|im_start|>user / Hi / <|im_end|> / <|im_start|>assistant
 
 技术还嫩，路还长。
 
-可以加群讨论讨论：
+可以加群讨论讨论：<br>
 <img src="https://foruda.gitee.com/images/1796693297479133018/6bc0690d_13620849.jpeg" width="300" />
 
 ---
