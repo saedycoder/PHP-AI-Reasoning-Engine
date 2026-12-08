@@ -1,5 +1,13 @@
 # PHP-AI-Reasoning-Engine
 
+<p align="center">
+  <a href="https://www.php.net/" target="_blank"><img alt="PHP-8.4" src="https://img.shields.io/badge/PHP-8.4-blue.svg"></a>
+  <a href="https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine" target="_blank"><img alt="AI-Engine" src="https://img.shields.io/badge/AI-Reasoning_Engine-green.svg"></a>
+  <a href="https://huggingface.co/Qwen" target="_blank"><img alt="Model-Qwen2.5" src="https://img.shields.io/badge/Model-Qwen2.5-orange.svg"></a>
+  <a href="https://github.com/ggerganov/ggml" target="_blank"><img alt="Format-GGUF" src="https://img.shields.io/badge/Format-GGUF-red.svg"></a>
+  <a href="https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine" target="_blank"><img alt="Gitee Star" src="https://gitee.com/wvzcvip/PHP-AI-Reasoning-Engine/badge/star.svg?theme=dark"></a>
+</p>
+
 **用纯 PHP，把 Qwen2.5-0.5B 塞进一台十几块钱的虚拟主机。没有 Python，没有 ONNX，没有 llama.cpp，一个扩展都不装。**
 
 > 慢是真的慢，约 65 秒一个 token。能跑也是真的能跑——你看下面这张图，它不是 P 的。
